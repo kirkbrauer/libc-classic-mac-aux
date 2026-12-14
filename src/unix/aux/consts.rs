@@ -1,4 +1,4 @@
-//! A/UX's constants. Written by gen-libc-consts.py (in toolchain-macos9/test-programs/rust-aux)
+//! A/UX's constants. Written by gen-libc-consts.py (github.com/kirkbrauer/toolchain-classic-mac-aux)
 //! from the headers of A/UX 3.1.1; do not edit by hand.
 
 use crate::prelude::*;
