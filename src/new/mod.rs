@@ -44,6 +44,9 @@ cfg_if! {
     if #[cfg(target_os = "aix")] {
         mod aix;
         pub(crate) use aix::*;
+    } else if #[cfg(target_os = "aux")] {
+        mod aux;
+        pub(crate) use aux::*;
     } else if #[cfg(target_os = "android")] {
         mod bionic_libc;
         pub(crate) use bionic_libc::*;

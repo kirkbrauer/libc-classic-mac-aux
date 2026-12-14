@@ -593,6 +593,10 @@ cfg_if! {
             link(name = "c", cfg(not(target_feature = "crt-static")))
         )]
         extern "C" {}
+    } else if #[cfg(target_os = "aux")] {
+        // The linker for A/UX adds the C library, shared or not, and libposix.a
+        // after it (`sigaction`, `sysconf`, `tcgetattr`...): the order matters,
+        // so it is not left to a `-l` here.
     } else if #[cfg(target_os = "emscripten")] {
         // Don't pass -lc to Emscripten, it breaks. See:
         // https://github.com/emscripten-core/emscripten/issues/22758
@@ -2559,6 +2563,9 @@ cfg_if! {
     } else if #[cfg(target_os = "nuttx")] {
         mod nuttx;
         pub use self::nuttx::*;
+    } else if #[cfg(target_os = "aux")] {
+        mod aux;
+        pub use self::aux::*;
     } else {
         // Unknown target_os
     }
