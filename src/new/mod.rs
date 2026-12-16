@@ -47,6 +47,9 @@ cfg_if! {
     } else if #[cfg(target_os = "aux")] {
         mod aux;
         pub(crate) use aux::*;
+    } else if #[cfg(target_os = "macosclassic")] {
+        mod macosclassic;
+        pub(crate) use macosclassic::*;
     } else if #[cfg(target_os = "android")] {
         mod bionic_libc;
         pub(crate) use bionic_libc::*;

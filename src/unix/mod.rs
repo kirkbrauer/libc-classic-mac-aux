@@ -46,10 +46,11 @@ extern_ty! {
 unsafe impl Send for DIR {}
 unsafe impl Sync for DIR {}
 
-#[cfg(not(target_os = "nuttx"))]
+#[cfg(not(any(target_os = "nuttx", target_os = "macosclassic")))]
 pub type locale_t = *mut c_void;
 
 s2! {
+    #[cfg(not(target_os = "macosclassic"))] // its own: picolibc's differs
     #[exhaustive] // FIXME(exhaustive): review for 1.0
     pub struct group {
         #[custom_default(ptr::null_mut())]
@@ -100,6 +101,7 @@ s2! {
         pub rlim_max: rlim_t,
     }
 
+    #[cfg(not(target_os = "macosclassic"))] // its own: picolibc's differs
     #[exhaustive] // FIXME(exhaustive): review for 1.0
     pub struct rusage {
         pub ru_utime: timeval,
@@ -189,6 +191,7 @@ s2! {
         pub revents: c_short,
     }
 
+    #[cfg(not(target_os = "macosclassic"))] // its own: picolibc's differs
     #[exhaustive] // FIXME(exhaustive): review for 1.0
     pub struct winsize {
         pub ws_row: c_ushort,
@@ -254,6 +257,7 @@ s2! {
     }
 
     #[exhaustive] // FIXME(exhaustive): review for 1.0
+    #[cfg(not(target_os = "macosclassic"))] // its own: aligned to 2 on 68k
     #[repr(align(4))]
     pub struct in6_addr {
         pub s6_addr: [u8; 16],
@@ -273,7 +277,9 @@ cfg_if! {
     if #[cfg(all(
         not(any(target_os = "nto", target_os = "qnx")),
         not(target_os = "aix"),
-        not(target_os = "espidf")
+        not(target_os = "espidf"),
+        // picolibc numbers them 0 to 7 (DT_DIR 3, DT_REG 6): its own, in consts.rs
+        not(target_os = "macosclassic")
     ))] {
         pub const DT_UNKNOWN: u8 = 0;
         pub const DT_FIFO: u8 = 1;
@@ -593,6 +599,9 @@ cfg_if! {
             link(name = "c", cfg(not(target_feature = "crt-static")))
         )]
         extern "C" {}
+    } else if #[cfg(target_os = "macosclassic")] {
+        // The linker for classic Mac OS adds the C library itself: the SDK's libmacos.a,
+        // libc.a and libmacrt.a, in that order (they refer to each other).
     } else if #[cfg(target_os = "aux")] {
         // The linker for A/UX adds the C library, shared or not, and libposix.a
         // after it (`sigaction`, `sysconf`, `tcgetattr`...): the order matters,
@@ -2566,6 +2575,9 @@ cfg_if! {
     } else if #[cfg(target_os = "aux")] {
         mod aux;
         pub use self::aux::*;
+    } else if #[cfg(target_os = "macosclassic")] {
+        mod macosclassic;
+        pub use self::macosclassic::*;
     } else {
         // Unknown target_os
     }
